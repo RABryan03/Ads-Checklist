@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Meta Ads Pre-Launch Checklist</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: #f9f9f8; color: #1a1a1a; min-height: 100vh; padding: 2rem 1rem 4rem; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  .top-bar { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.5rem; gap: 12px; flex-wrap: wrap; }
+  .top-title { font-size: 22px; font-weight: 600; color: #111; }
+  .top-sub { font-size: 13px; color: #888; margin-top: 3px; }
+  .reset-btn { font-size: 12px; color: #666; background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 6px 14px; cursor: pointer; white-space: nowrap; margin-top: 4px; }
+  .reset-btn:hover { background: #f3f3f3; }
+  .prog-wrap { margin-bottom: 1.5rem; }
+  .prog-row { display: flex; justify-content: space-between; font-size: 12px; color: #888; margin-bottom: 6px; }
+  .prog-track { height: 6px; background: #e8e8e8; border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; background: #1D9E75; border-radius: 99px; transition: width 0.25s ease; }
+  .complete-banner { display: none; background: #e8f8f2; border: 1px solid #a8e0cc; border-radius: 10px; padding: 12px 16px; font-size: 13px; color: #0F6E56; font-weight: 500; margin-bottom: 1.25rem; }
+  .section { border: 1px solid #e4e4e0; border-radius: 12px; overflow: hidden; margin-bottom: 14px; background: #fff; }
+  .sec-head { display: flex; align-items: center; gap: 10px; padding: 11px 16px; background: #f5f5f3; border-bottom: 1px solid #e4e4e0; }
+  .sec-label { font-size: 13px; font-weight: 600; color: #111; flex: 1; }
+  .sec-tag { font-size: 11px; padding: 2px 9px; border-radius: 99px; font-weight: 500; }
+  .tag-camp  { background: #E1F5EE; color: #085041; }
+  .tag-adset { background: #E6F1FB; color: #0C447C; }
+  .tag-ad    { background: #EEEDFE; color: #3C3489; }
+  .tag-post  { background: #FAEEDA; color: #633806; }
+  .sec-prog { font-size: 11px; color: #aaa; }
+  .item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 16px; border-bottom: 1px solid #f0f0ee; cursor: pointer; transition: background 0.1s; }
+  .item:last-child { border-bottom: none; }
+  .item:hover { background: #fafaf8; }
+  .item.checked { background: #f0fbf6; }
+  .item.checked .item-text { color: #0F6E56; text-decoration: line-through; text-decoration-color: #5DCAA5; }
+  .item.checked .item-note { color: #5DCAA5; }
+  .item.warn-item.checked { background: #fef9ee; }
+  .item.warn-item.checked .item-text { color: #854F0B; text-decoration: line-through; text-decoration-color: #EF9F27; }
+  .item.warn-item.checked .item-note { color: #BA7517; }
+  .checkbox { width: 17px; height: 17px; min-width: 17px; border-radius: 4px; border: 1.5px solid #ccc; background: #fff; display: flex; align-items: center; justify-content: center; margin-top: 1px; transition: all 0.15s; }
+  .item.checked .checkbox { background: #1D9E75; border-color: #1D9E75; }
+  .item.warn-item.checked .checkbox { background: #BA7517; border-color: #BA7517; }
+  .checkmark { width: 9px; height: 7px; display: none; }
+  .item.checked .checkmark { display: block; }
+  .item-text { font-size: 13.5px; color: #1a1a1a; line-height: 1.4; }
+  .item-note { font-size: 11.5px; color: #999; margin-top: 3px; line-height: 1.45; }
+  .badge { display: inline-block; font-size: 10px; padding: 1px 7px; border-radius: 99px; margin-left: 6px; vertical-align: middle; font-weight: 500; }
+  .badge-warn { background: #FAEEDA; color: #633806; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <div>
+      <div class="top-title">Meta ads pre-launch checklist</div>
+      <div class="top-sub">Check every item before publishing. Progress saves automatically.</div>
+    </div>
+    <button class="reset-btn" onclick="resetAll()">Reset all</button>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-row"><span id="prog-label">0 of 0 complete</span><span id="prog-pct">0%</span></div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="complete-banner" id="complete-banner">All checks passed — you're ready to publish!</div>
+  <div id="sections"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'meta-ads-checklist-v1';
+
+const data = [
+  {
+    id: 'campaign', label: 'Campaign level', tag: 'Campaign', tagClass: 'tag-camp',
+    items: [
+      { t: 'Correct campaign objective selected', n: 'For leads: Lead generation or Conversions. Not Traffic or Awareness — these optimize for clicks, not leads.', warn: false },
+      { t: 'Campaign name follows your naming convention', n: 'Should clearly identify the campaign purpose, date, and audience so you can find it easily in reporting.', warn: false },
+      { t: 'Campaign budget vs. ad set budget — know which you\'re using', n: 'If using Campaign Budget Optimization (CBO), budget is set here. If using ABO, leave this blank and set budget at ad set level.', warn: false },
+      { t: 'Spending limit is NOT accidentally set too low', n: 'Check that any campaign spending limit won\'t cap you before the day or week is out.', warn: true },
+      { t: 'A/B test is OFF (unless intentionally testing)', n: 'Turning on A/B test mode changes how budget is allocated. Only enable deliberately.', warn: true },
+      { t: 'Special ad category is correctly set (or left off)', n: 'Housing, credit, employment, and social issues ads require a special category. Leaving it off when required will get your ad rejected.', warn: false },
+    ]
+  },
+  {
+    id: 'adset', label: 'Ad set level', tag: 'Ad set', tagClass: 'tag-adset',
+    items: [
+      { t: 'Correct conversion location selected', n: 'Website, instant form, Messenger, etc. For home services, this is typically instant form or website.', warn: false },
+      { t: 'Pixel is connected and showing as active', n: 'A green dot means it\'s firing. Gray or inactive means leads won\'t be tracked — do not publish.', warn: false },
+      { t: 'Correct conversion event selected', n: 'Should be Lead or your specific lead event — not Page View or View Content.', warn: false },
+      { t: 'Dynamic creative is OFF (unless testing)', n: 'Dynamic creative auto-mixes your headlines and images. Turn off if you want to control exact ad combinations.', warn: true },
+      { t: 'Audience targeting matches your strategy', n: 'Check age range minimum and maximum, gender, and interest targeting all match your intended audience.', warn: false },
+      { t: 'Location targeting is correct — not too broad, not too narrow', n: 'Confirm city, radius, or zip codes. Accidentally targeting an entire state vs. your service area is a common costly error.', warn: false },
+      { t: 'Location type set to "People who live in this location"', n: '"Recently in" includes travelers. For home services, always use people who live in the location.', warn: false },
+      { t: 'Advantage detailed targeting expansion is intentional', n: 'This can expand your audience beyond your specs. Turn off if you want strict targeting control.', warn: true },
+      { t: 'Placements are set to manual (not Advantage+ / automatic)', n: 'Automatic placements include Audience Network and other low-quality spots. Set manual and select only your intended placements.', warn: false },
+      { t: 'Facebook Reels placement is UNCHECKED', n: 'Facebook Reels has historically consumed budget with zero leads for home service advertisers. Manually deselect it.', warn: true },
+      { t: 'Audience Network placement is UNCHECKED', n: 'Audience Network serves ads on third-party apps. Very low lead quality for home services — exclude it.', warn: true },
+      { t: 'Schedule start date is correct', n: 'Confirm the start date is right and you haven\'t accidentally set an end date that cuts the campaign short.', warn: false },
+      { t: 'Daily or lifetime budget amount is correct', n: 'Double-check the number. Easy to misplace a decimal or enter $10 instead of $100.', warn: false },
+      { t: 'Bid strategy is appropriate', n: 'Lowest cost (default) is usually best for lead gen. Avoid bid caps unless you have data-backed reasons.', warn: false },
+    ]
+  },
+  {
+    id: 'ad', label: 'Ad level', tag: 'Ad creative', tagClass: 'tag-ad',
+    items: [
+      { t: 'Ad name is clear and descriptive', n: 'Name should reference the creative so you can identify it in breakdowns (e.g. Static-Patio-BeforeAfter-Apr2025).', warn: false },
+      { t: 'Correct Facebook page is selected', n: 'Ads must run from the correct business page. Wrong page means wrong name and logo showing in the ad.', warn: false },
+      { t: 'Instagram account is linked and correct', n: 'Verify the connected Instagram account is your business account, not a personal or default placeholder.', warn: false },
+      { t: 'Creative (image or video) is uploaded and displaying correctly', n: 'Preview the ad. Check that the image isn\'t cropped awkwardly or the video isn\'t cutting off key visuals.', warn: false },
+      { t: 'Primary text (caption) is finalized and proofread', n: 'Check spelling, grammar, and that the message matches the offer. Read it out loud — it should sound natural.', warn: false },
+      { t: 'Headline is present and compelling', n: 'Headline appears below the image. Keep it short and benefit-focused.', warn: false },
+      { t: 'Description field is filled in', n: 'The description appears under the headline on some placements. Don\'t leave it blank if the format supports it.', warn: false },
+      { t: 'Call to action button matches the offer', n: 'Learn More for awareness, Get Quote or Sign Up for leads. Mismatched CTAs hurt conversion rates.', warn: false },
+      { t: 'Destination URL is correct and loads without errors', n: 'Click the link yourself. Confirm it goes to the right landing page and the page is live, not a 404.', warn: false },
+      { t: 'UTM parameters or tracking tags are in the URL', n: 'Without UTMs you can\'t track which ad drove traffic in Google Analytics or your CRM.', warn: false },
+      { t: 'Instant form is the correct, latest version', n: 'Make sure you\'re using the updated form — not an old draft or a form with outdated questions.', warn: false },
+      { t: 'Ad preview looks correct across all active placements', n: 'Use the preview tool to check each placement. Text shouldn\'t get cut off and creative should look intentional.', warn: false },
+      { t: 'Text covers less than 20% of the image', n: 'Heavy text on images can reduce reach. Keep overlays minimal.', warn: true },
+    ]
+  },
+  {
+    id: 'post', label: 'Before you hit publish', tag: 'Final checks', tagClass: 'tag-post',
+    items: [
+      { t: 'Lead notification is set up in your CRM', n: 'Confirm new leads will trigger an immediate notification and automated follow-up. Don\'t let leads sit uncontacted.', warn: false },
+      { t: 'Lead form thank-you message is accurate', n: 'The screen someone sees after submitting. Make sure it sets correct expectations (e.g. We\'ll call you within 24 hours).', warn: false },
+      { t: 'Reviewed everything on the final Meta review screen', n: 'Meta shows a summary before you confirm. Read it one more time before clicking Publish.', warn: false },
+      { t: 'Campaign toggle is ON — not left in draft or paused', n: 'Sometimes ads publish but the campaign stays paused. Confirm the campaign-level toggle is active.', warn: true },
+      { t: 'Calendar reminder set to check performance at 24–48 hours', n: 'Early data shows if the ad is spending, getting impressions, and generating leads. Catch problems before they drain budget.', warn: false },
+      { t: 'Initial settings are noted or screenshotted for reference', n: 'Useful when diagnosing results later — you\'ll know exactly what targeting and budget you started with.', warn: false },
+    ]
+  }
+];
+
+let checked = {};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) checked = JSON.parse(saved);
+  } catch(e) { checked = {}; }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checked)); } catch(e) {}
+}
+
+function build() {
+  loadState();
+  const sec = document.getElementById('sections');
+  sec.innerHTML = '';
+  data.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'section';
+    div.innerHTML = `<div class="sec-head">
+      <span class="sec-tag ${s.tagClass}">${s.tag}</span>
+      <span class="sec-label">${s.label}</span>
+      <span class="sec-prog" id="sp-${s.id}">0 / ${s.items.length}</span>
+    </div>`;
+    s.items.forEach((item, i) => {
+      const key = s.id + '-' + i;
+      const row = document.createElement('div');
+      row.className = 'item' + (item.warn ? ' warn-item' : '');
+      if (checked[key]) row.classList.add('checked');
+      row.innerHTML = `<div class="checkbox"><svg class="checkmark" viewBox="0 0 9 7" fill="none"><polyline points="1,3.5 3.5,6 8,1" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="item-body">
+          <div class="item-text">${item.t}${item.warn ? '<span class="badge badge-warn">watch out</span>' : ''}</div>
+          <div class="item-note">${item.n}</div>
+        </div>`;
+      row.onclick = () => toggle(key, row);
+      div.appendChild(row);
+    });
+    sec.appendChild(div);
+  });
+  updateProgress();
+}
+
+function toggle(key, row) {
+  checked[key] = !checked[key];
+  row.classList.toggle('checked', checked[key]);
+  saveState();
+  updateProgress();
+}
+
+function updateProgress() {
+  let total = 0, done = 0;
+  data.forEach(s => {
+    let sdone = 0;
+    s.items.forEach((_, i) => {
+      total++;
+      if (checked[s.id + '-' + i]) { done++; sdone++; }
+    });
+    const sp = document.getElementById('sp-' + s.id);
+    if (sp) sp.textContent = sdone + ' / ' + s.items.length;
+  });
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = done + ' of ' + total + ' complete';
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('complete-banner').style.display = (done === total && total > 0) ? 'block' : 'none';
+}
+
+function resetAll() {
+  if (!confirm('Reset all checkboxes?')) return;
+  checked = {};
+  saveState();
+  document.querySelectorAll('.item').forEach(r => r.classList.remove('checked'));
+  updateProgress();
+}
+
+build();
+</script>
+</body>
+</html>
